@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes do Filme</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="bg-dark text-light">
+    <div class="container mt-5">
+        <a href="index.html" class="btn btn-secondary mb-4">← Voltar ao Catálogo</a>
+        <div id="detalhes" class="card bg-secondary text-light p-4"></div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+
+            if (!id) {
+                $('#detalhes').html('<div class="alert alert-danger">ID do filme não informado.</div>');
+                return;
+            }
+
+            $.getJSON('api/detalhess.php?id=' + id, function(filme) {
+                if (filme.error) {
+                    $('#detalhes').html('<div class="alert alert-danger">' + filme.error + '</div>');
+                    return;
+                }
+
+                let personagensHtml = '';
+                if (filme.personagens && filme.personagens.length > 0) {
+                    personagensHtml = '<ul>';
+                    filme.personagens.forEach(p => {
+                        personagensHtml += `<li>${p}</li>`;
+                    });
+                    personagensHtml += '</ul>';
+                }
+
+                $('#detalhes').html(`
+                    <h2 class="text-center mb-3">${filme.titulo}</h2>
+                    <p><strong>Sinopse:</strong> ${filme.sinopse}</p>
+                    <p><strong>Diretor:</strong> ${filme.diretor}</p>
+                    <p><strong>Produtores:</strong> ${filme.produtores}</p>
+                    <p><strong>Data de Lançamento:</strong> ${filme.data_lancamento} (${filme.idade} anos)</p>
+                    <p><strong>Personagens:</strong> ${personagensHtml}</p>
+                    <p><strong>Última Atualização:</strong> ${filme.ultima_atualizacao}</p>
+                `);
+            }).fail(function() {
+                $('#detalhes').html('<div class="alert alert-danger">Erro ao conectar com o servidor.</div>');
+            });
+        });
+    </script>
+</body>
+</html>
